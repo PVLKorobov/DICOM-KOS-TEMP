@@ -48,13 +48,13 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="commands.h">
-      <Filter>Исходные файлы\commands</Filter>
-    </ClInclude>
-    <ClInclude Include="database.h">
-      <Filter>Исходные файлы\database</Filter>
+      <Filter>Файлы заголовков</Filter>
     </ClInclude>
     <ClInclude Include="dicom.h">
-      <Filter>Исходные файлы\dicom</Filter>
+      <Filter>Файлы заголовков</Filter>
+    </ClInclude>
+    <ClInclude Include="database.h">
+      <Filter>Файлы заголовков</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
