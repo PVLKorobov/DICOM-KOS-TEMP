@@ -1,15 +1,28 @@
-#include <iostream>
+#include "command_parser.h"
+#include "annotation_service.h"
 
-#include "database.h"
+int main(int argc, char* argv[]) {
+    // Create parser object
+    CommandParser parser;
+    // Parse passed arguments
+    Command cmd = parser.parse(argc, argv);
 
+    // Create service object
+    AnnotationService service;
 
-/// <summary>
-/// App main
-/// </summary>
-/// <returns></returns>
-int main() {
-	Database db("dicom.db");
-	db.init();
+    // Run command
+    if (cmd.name == "scan") {
+        service.scan_dir(cmd.args.at("path"));
+    }
+    else if (cmd.name == "annotate") {
+        service.annotate_series(
+            cmd.args.at("series"),
+            cmd.args.at("label")
+        );
+    }
+    else if (cmd.name == "build-kos") {
+        service.build_kos(cmd.args.at("series"));
+    }
 
-	// load dicom
+    return 0;
 }

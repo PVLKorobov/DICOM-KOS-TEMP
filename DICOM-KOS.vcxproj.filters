@@ -13,48 +13,84 @@
       <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
       <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
     </Filter>
-    <Filter Include="Исходные файлы\commands">
-      <UniqueIdentifier>{545554ba-b9b5-4cf7-a276-4c0ff73c54d5}</UniqueIdentifier>
+    <Filter Include="Файлы заголовков\CLI">
+      <UniqueIdentifier>{b245e1e9-4b06-4def-bb69-09e288fdb89f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Файлы заголовков\dicom">
+      <UniqueIdentifier>{4fb715cd-d99a-4823-9767-66c53596a0f4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Файлы заголовков\database">
+      <UniqueIdentifier>{fbc0ce74-754c-4688-ac6e-e81b1476963e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Файлы заголовков\utils">
+      <UniqueIdentifier>{5f920d16-2846-4a7b-bc36-ed21ff6d8ca7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Исходные файлы\CLI">
+      <UniqueIdentifier>{3989faf4-f78c-4796-9b04-fab63d3b8115}</UniqueIdentifier>
     </Filter>
     <Filter Include="Исходные файлы\dicom">
-      <UniqueIdentifier>{2d221d13-50d9-4776-8e0c-fa751f10fbf4}</UniqueIdentifier>
+      <UniqueIdentifier>{de196e79-535c-4069-accc-76e5e7dcc2e9}</UniqueIdentifier>
     </Filter>
     <Filter Include="Исходные файлы\database">
-      <UniqueIdentifier>{ad2c1c4e-25a8-4deb-93c2-84f01c036d98}</UniqueIdentifier>
+      <UniqueIdentifier>{9051fa31-0cdf-438d-96c7-7c2b49b56739}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Исходные файлы\services">
+      <UniqueIdentifier>{77ab595f-dcc7-4999-aeaf-a0967e08a655}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Файлы заголовков\services">
+      <UniqueIdentifier>{79423dd2-f76d-4bf9-bfaa-9b26924b302a}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
       <Filter>Исходные файлы</Filter>
     </ClCompile>
-    <ClCompile Include="create_kos.cpp">
-      <Filter>Исходные файлы\commands</Filter>
-    </ClCompile>
-    <ClCompile Include="add_instance.cpp">
-      <Filter>Исходные файлы\commands</Filter>
-    </ClCompile>
-    <ClCompile Include="list.cpp">
-      <Filter>Исходные файлы\commands</Filter>
+    <ClCompile Include="command_parser.cpp">
+      <Filter>Исходные файлы\CLI</Filter>
     </ClCompile>
     <ClCompile Include="dicom_loader.cpp">
-      <Filter>Исходные файлы\dicom</Filter>
-    </ClCompile>
-    <ClCompile Include="kos_builder.cpp">
       <Filter>Исходные файлы\dicom</Filter>
     </ClCompile>
     <ClCompile Include="database.cpp">
       <Filter>Исходные файлы\database</Filter>
     </ClCompile>
+    <ClCompile Include="annotation_service.cpp">
+      <Filter>Исходные файлы\services</Filter>
+    </ClCompile>
+    <ClCompile Include="kos_builder.cpp">
+      <Filter>Исходные файлы\dicom</Filter>
+    </ClCompile>
+    <ClCompile Include="grouping.cpp">
+      <Filter>Исходные файлы\database</Filter>
+    </ClCompile>
+    <ClCompile Include="dicom_tags.cpp">
+      <Filter>Исходные файлы\dicom</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="commands.h">
-      <Filter>Файлы заголовков</Filter>
-    </ClInclude>
-    <ClInclude Include="dicom.h">
-      <Filter>Файлы заголовков</Filter>
-    </ClInclude>
     <ClInclude Include="database.h">
-      <Filter>Файлы заголовков</Filter>
+      <Filter>Файлы заголовков\database</Filter>
+    </ClInclude>
+    <ClInclude Include="command_parser.h">
+      <Filter>Файлы заголовков\CLI</Filter>
+    </ClInclude>
+    <ClInclude Include="annotation_service.h">
+      <Filter>Файлы заголовков\services</Filter>
+    </ClInclude>
+    <ClInclude Include="file_utils.h">
+      <Filter>Файлы заголовков\utils</Filter>
+    </ClInclude>
+    <ClInclude Include="dicom_loader.h">
+      <Filter>Файлы заголовков\dicom</Filter>
+    </ClInclude>
+    <ClInclude Include="kos_builder.h">
+      <Filter>Файлы заголовков\dicom</Filter>
+    </ClInclude>
+    <ClInclude Include="dicom_tags.h">
+      <Filter>Файлы заголовков\dicom</Filter>
+    </ClInclude>
+    <ClInclude Include="models.h">
+      <Filter>Файлы заголовков\database</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

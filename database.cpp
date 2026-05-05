@@ -1,126 +1,121 @@
-#include <iostream>
 #include <stdexcept>
 
 #include "database.h"
 
 
-/// <summary>
-/// Database class contructor.
-/// </summary>
-/// <param name="path"></param>
 Database::Database(const std::string& path) {
-	// Create database connection
-	int requestRes = sqlite3_open(path.c_str(), &db);
-	if (requestRes != SQLITE_OK) {
-		throw std::runtime_error("Cannot open database.");
-	}
+    if (sqlite3_open(path.c_str(), &db)) {
+        throw std::runtime_error("Cannot open database");
+    }
 }
 
-/// <summary>
-/// Databse class destructor.
-/// </summary>
 Database::~Database() {
-	if (db) {
-		// Close database connection and free up the variable
-		sqlite3_close(db);
-	}
+    sqlite3_close(db);
 }
 
-/// <summary>
-/// Executes SQL queries.
-/// </summary>
-/// <param name="query"></param>
-void Database::execute(const std::string query) {
-	char* errMsg = nullptr;
-	int resultCode = sqlite3_exec(db, query.c_str(), nullptr, nullptr, &errMsg);
-	if (resultCode != SQLITE_OK) {
-		std::cerr << "SQL Error: " << errMsg << std::endl;
-		sqlite3_free(errMsg);
-	}
-}
-
-/// <summary>
-/// Creates image table in the database.
-/// </summary>
 void Database::init() {
-	std::string query = R"(
-	CREATE TABLE IF NOT EXISTS instances(
-		id INTEGER PRIMARY KEY AUTOINCREMENT,
-		study_uid TEXT,
-		series_uid TEXT,
-		sop_instance_uid TEXT,
-		sop_class_uid TEXT
-		);
-	)";
 
-	execute(query);
+    const char* sql1 =
+        "CREATE TABLE IF NOT EXISTS instances ("
+        "sop_instance_uid TEXT PRIMARY KEY,"
+        "series_instance_uid TEXT,"
+        "study_instance_uid TEXT,"
+        "sop_class_uid TEXT,"
+        "file_path TEXT);";
+
+    const char* sql2 =
+        "CREATE TABLE IF NOT EXISTS selected_instances ("
+        "sop_instance_uid TEXT PRIMARY KEY);";
+
+    sqlite3_exec(db, sql1, nullptr, nullptr, nullptr);
+    sqlite3_exec(db, sql2, nullptr, nullptr, nullptr);
 }
 
-/// <summary>
-/// Adds row to database image table.
-/// </summary>
-/// <param name="record"></param>
-void Database::insert_instance(const DicomMetadata& record) {
-	// SQL query without values
-	const char* query = R"(
-	INSERT OR IGNORE INTO instances
-	(study_uid, series_uid, sop_instance_uid, sop_class_uid)
-	VALUES (?, ?, ?, ?);
-	)";
+void Database::insert_instance(const Instance& inst) {
 
-	// Create new sqlite request
-	sqlite3_stmt* stmt;
-	sqlite3_prepare_v2(db, query, -1, &stmt, nullptr);
-	// Replace "?" with a value
-	// - sqlite request
-	// - replacable parameter position
-	// - the value
-	// - value string length (-1 for dynamic)
-	// - copy value flag ?
-	sqlite3_bind_text(stmt, 1, record.studyUID.c_str(), -1, SQLITE_TRANSIENT);
-	sqlite3_bind_text(stmt, 2, record.seriesUID.c_str(), -1, SQLITE_TRANSIENT);
-	sqlite3_bind_text(stmt, 3, record.sopInstanceUID.c_str(), -1, SQLITE_TRANSIENT);
-	sqlite3_bind_text(stmt, 4, record.studyUID.c_str(), -1, SQLITE_TRANSIENT);
+    std::string sql =
+        "INSERT OR REPLACE INTO instances VALUES ('" +
+        inst.sopInstanceUID + "','" +
+        inst.seriesUID + "','" +
+        inst.studyUID + "','" +
+        inst.sopClassUID + "','" +
+        inst.filePath + "');";
 
-	// Execute request
-	int resultCode = sqlite3_step(stmt);
-	if (resultCode != SQLITE_DONE) {
-		std::cerr << "Insert error: " << sqlite3_errmsg(db) << std::endl;
-	}
-
-	// Free up request object
-	sqlite3_finalize(stmt);
+    sqlite3_exec(db, sql.c_str(), nullptr, nullptr, nullptr);
 }
 
-/// <summary>
-/// Gets all rows from images table
-/// </summary>
-/// <returns></returns>
-std::vector<DicomMetadata> Database::get_all_instances() {
-	std::vector<DicomMetadata> res;
+void Database::select_instance(const std::string& sopInstanceUID) {
 
-	const char* query = R"(
-	SELECT study_uid, series_uid, sop_instance_uid, sop_class_uid FROM instances;
-	)";
+    std::string sql =
+        "INSERT OR REPLACE INTO selected_instances VALUES ('" +
+        sopInstanceUID + "');";
 
-	// Create new sqlite request
-	sqlite3_stmt* stmt;
-	sqlite3_prepare_v2(db, query, -1, &stmt, nullptr);
+    sqlite3_exec(db, sql.c_str(), nullptr, nullptr, nullptr);
+}
 
-	while (sqlite3_step(stmt) == SQLITE_ROW) {
-		DicomMetadata record;
-		// Get uid text from column
-		// - sqlite request
-		// - column index
-		record.studyUID = (const char*)sqlite3_column_text(stmt, 0);
-		record.seriesUID = (const char*)sqlite3_column_text(stmt, 1);
-		record.sopInstanceUID = (const char*)sqlite3_column_text(stmt, 2);
-		record.sopClassUID = (const char*)sqlite3_column_text(stmt, 3);
+void Database::unselect_instance(const std::string& sopInstanceUID) {
 
-		res.push_back(record);
-	}
+    std::string sql =
+        "DELETE FROM selected_instances WHERE sop_instance_uid='" +
+        sopInstanceUID + "';";
 
-	sqlite3_finalize(stmt);
+    sqlite3_exec(db, sql.c_str(), nullptr, nullptr, nullptr);
+}
 
-	return res;
+std::vector<Instance> Database::get_all_instances() {
+
+    std::vector<Instance> result;
+
+    const char* sql =
+        "SELECT sop_instance_uid, series_instance_uid, study_instance_uid, sop_class_uid FROM instances;";
+
+    sqlite3_stmt* stmt;
+    sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr);
+
+    while (sqlite3_step(stmt) == SQLITE_ROW) {
+        Instance inst;
+
+        inst.sopInstanceUID = (const char*)sqlite3_column_text(stmt, 0);
+        inst.seriesUID = (const char*)sqlite3_column_text(stmt, 1);
+        inst.studyUID = (const char*)sqlite3_column_text(stmt, 2);
+        inst.sopClassUID = (const char*)sqlite3_column_text(stmt, 3);
+
+        result.push_back(inst);
+    }
+
+    sqlite3_finalize(stmt);
+    return result;
+}
+
+std::vector<Instance> Database::get_selected_instances() {
+
+    std::vector<Instance> result;
+
+    const char* sql =
+        "SELECT "
+        "i.study_instance_uid, "
+        "i.series_instance_uid, "
+        "i.sop_instance_uid, "
+        "i.sop_class_uid "
+        "FROM instances i "
+        "JOIN selected_instances s "
+        "ON i.sop_instance_uid = s.sop_instance_uid;";
+
+    sqlite3_stmt* stmt;
+    sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr);
+
+    while (sqlite3_step(stmt) == SQLITE_ROW) {
+
+        Instance inst;
+
+        inst.studyUID = (const char*)sqlite3_column_text(stmt, 0);
+        inst.seriesUID = (const char*)sqlite3_column_text(stmt, 1);
+        inst.sopInstanceUID = (const char*)sqlite3_column_text(stmt, 2);
+        inst.sopClassUID = (const char*)sqlite3_column_text(stmt, 3);
+
+        result.push_back(inst);
+    }
+
+    sqlite3_finalize(stmt);
+    return result;
 }
